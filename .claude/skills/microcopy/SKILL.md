@@ -1,6 +1,6 @@
 ---
-name: microcopy-review
-description: Review the user-facing text (microcopy) a pull request adds or changes — buttons, errors, success messages, empty states, placeholders, labels, helper text, tooltips, loading states — against UX-writing principles, flag what's unclear or unhelpful, and suggest concrete rewrites. Use on any PR that touches UI strings, locale files, email templates, or notification copy. Invoke as /microcopy-review, optionally with a PR URL or number and --comment to post findings on the PR.
+name: microcopy
+description: Review the user-facing text (microcopy) a pull request adds or changes — buttons, errors, success messages, empty states, placeholders, labels, helper text, tooltips, loading states — against UX-writing principles, flag what's unclear or unhelpful, and suggest concrete rewrites. Use on any PR that touches UI strings, locale files, email templates, or notification copy. Invoke as /microcopy, optionally with a PR URL or number and --comment to post findings on the PR.
 allowed-tools: Read, Grep, Glob, Bash(gh pr diff:*), Bash(gh pr view:*), Bash(gh pr comment:*), Bash(gh api:*), Bash(git diff:*), Bash(git log:*), mcp__github_inline_comment__create_inline_comment
 ---
 
@@ -89,7 +89,7 @@ Top fixes:
 Also noticed (not commented inline): ...
 What's working well: ...
 
-_Review focuses on user-facing text only. Rubric: `.claude/skills/microcopy-review/reference/principles.md`_
+_Review focuses on user-facing text only. Rubric: `.claude/skills/microcopy/reference/principles.md`_
 ```
 
 If nothing needs changing, post only the summary saying so and listing what was reviewed.

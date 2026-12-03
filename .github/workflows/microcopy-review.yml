@@ -1,6 +1,6 @@
 name: Microcopy review
 
-# Runs the /microcopy-review skill (in .claude/skills/microcopy-review) on every
+# Runs the /microcopy skill (in .claude/skills/microcopy) on every
 # pull request and posts findings as inline comments plus one summary comment.
 #
 # Setup (once per repo, or once per org):
@@ -9,7 +9,7 @@ name: Microcopy review
 #      CLAUDE_CODE_OAUTH_TOKEN (from `claude setup-token`) — then swap the
 #      `anthropic_api_key` line below for
 #      `claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}`
-#   3. Merge this file and the .claude/skills/microcopy-review folder to the default branch.
+#   3. Merge this file and the .claude/skills/microcopy folder to the default branch.
 #
 # Note: on public repos GitHub withholds secrets from fork PRs, so this only
 # runs on PRs from branches in the same repository.
@@ -37,7 +37,7 @@ on:
       - "**/*.mjml"
 
 concurrency:
-  group: microcopy-review-${{ github.event.pull_request.number }}
+  group: microcopy-${{ github.event.pull_request.number }}
   cancel-in-progress: true
 
 jobs:
@@ -58,7 +58,7 @@ jobs:
       - uses: anthropics/claude-code-action@v1
         with:
           anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
-          prompt: "/microcopy-review --comment ${{ github.repository }}/pull/${{ github.event.pull_request.number }}"
+          prompt: "/microcopy --comment ${{ github.repository }}/pull/${{ github.event.pull_request.number }}"
           # Keep this line: the action only starts the inline-comment MCP
           # server when --allowedTools names it here, even though the skill's
           # own allowed-tools frontmatter lists it too.

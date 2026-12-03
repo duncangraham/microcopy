@@ -1,4 +1,4 @@
-# microcopy-review
+# microcopy
 
 A Claude Code skill that reviews the user-facing text in every pull request — buttons, error and success messages, empty states, placeholders, labels, helper text, tooltips, loading states — flags what's unclear or unhelpful, and suggests rewrites in the product's own voice.
 
@@ -7,16 +7,20 @@ The rubric (`reference/principles.md`) is informed by *Microcopy: The Complete G
 ## What's in here
 
 ```
-.claude/skills/microcopy-review/
+.claude/skills/microcopy/
   SKILL.md                      # the review procedure Claude follows
   reference/principles.md       # the rubric, organized by UI element
   reference/voice-and-tone.md   # fill this in for your product (optional but worth 20 minutes)
-.github/workflows/microcopy-review.yml   # runs it on every PR
+.github/workflows/microcopy.yml   # runs it on every PR
 ```
 
 ## Install
 
-1. Copy both folders into the root of your repo.
+1. Copy `.claude/` and `.github/` from this repo into the root of yours:
+   ```
+   git clone https://github.com/duncangraham/microcopy.git /tmp/microcopy
+   cp -r /tmp/microcopy/.claude /tmp/microcopy/.github .
+   ```
 2. Install the [Claude GitHub App](https://github.com/apps/claude) on the repo (or your org).
 3. Add the `ANTHROPIC_API_KEY` secret (or `CLAUDE_CODE_OAUTH_TOKEN` — see the comment at the top of the workflow).
 4. Merge to your default branch. The next PR gets a review.
@@ -28,9 +32,9 @@ Or, from Claude Code in the repo, run `/install-github-app` and then add the wor
 Inside Claude Code in the repo:
 
 ```
-/microcopy-review                      # reviews your current branch vs main, prints findings
-/microcopy-review 123                  # reviews PR #123
-/microcopy-review --comment 123        # ...and posts the comments
+/microcopy                   # reviews your current branch vs main, prints findings
+/microcopy 123               # reviews PR #123
+/microcopy --comment 123     # ...and posts the comments
 ```
 
 ## Tuning
