@@ -1,0 +1,67 @@
+name: Microcopy review
+
+# Runs the /microcopy-review skill (in .claude/skills/microcopy-review) on every
+# pull request and posts findings as inline comments plus one summary comment.
+#
+# Setup (once per repo, or once per org):
+#   1. Install the Claude GitHub App: https://github.com/apps/claude
+#   2. Add a secret: ANTHROPIC_API_KEY (Console API key), or
+#      CLAUDE_CODE_OAUTH_TOKEN (from `claude setup-token`) — then swap the
+#      `anthropic_api_key` line below for
+#      `claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}`
+#   3. Merge this file and the .claude/skills/microcopy-review folder to the default branch.
+#
+# Note: on public repos GitHub withholds secrets from fork PRs, so this only
+# runs on PRs from branches in the same repository.
+
+on:
+  pull_request:
+    types: [opened, synchronize, ready_for_review, reopened]
+    # Optional: only run when files likely to carry UI text change.
+    # Remove this block to review every PR.
+    paths:
+      - "**/*.tsx"
+      - "**/*.jsx"
+      - "**/*.ts"
+      - "**/*.js"
+      - "**/*.vue"
+      - "**/*.svelte"
+      - "**/*.html"
+      - "**/*.erb"
+      - "**/*.json"
+      - "**/*.po"
+      - "**/*.yml"
+      - "**/*.yaml"
+      - "**/*.strings"
+      - "**/*.xml"
+      - "**/*.mjml"
+
+concurrency:
+  group: microcopy-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  review:
+    if: github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pull-requests: write   # summary comment via `gh pr comment`
+      issues: read
+      id-token: write        # required for the action's GitHub App auth
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0     # full history so `git diff` against the base works
+
+      - uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          prompt: "/microcopy-review --comment ${{ github.repository }}/pull/${{ github.event.pull_request.number }}"
+          # Keep this line: the action only starts the inline-comment MCP
+          # server when --allowedTools names it here, even though the skill's
+          # own allowed-tools frontmatter lists it too.
+          claude_args: |
+            --allowedTools "mcp__github_inline_comment__create_inline_comment,Bash(gh pr diff:*),Bash(gh pr view:*),Bash(gh pr comment:*),Bash(git diff:*)"
+            --max-turns 30
